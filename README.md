@@ -1,12 +1,12 @@
-# SaaS Motion Studio
+# AI Skill for Great SaaS Motion Videos
 
-A Codex skill for producing software launch films, product demos and installation walkthroughs in Adobe After Effects.
+Use **SaaS Motion Studio** with Codex to turn a software walkthrough into an animated product demo, launch video or installation guide in **Adobe After Effects**.
 
 Start with the product story, review a storyboard and motion test, then build an editable film. The workflow grew out of the [WillDM](https://github.com/unfocusedblender-dev/WillDM) launch video.
 
-## Editable WillDM template
+## Download the editable 4K After Effects template
 
-[Download the After Effects project with assets](https://github.com/unfocusedblender-dev/saas-motion-studio/releases/download/v1.0.0/WillDM-Template.zip)
+[Download the After Effects project with assets](https://github.com/unfocusedblender-dev/ai-skill-for-saas-motion-videos/releases/download/v1.0.0/WillDM-Template.zip)
 
 Extract the full ZIP and open **WillDM-Template.aep** in After Effects 2027. The 4K, 60 fps project runs 1 minute 52 seconds. It includes editable UI controls, animation, camera moves, original music, narration text and subtitles. Supply your own voice recording and sound effects. See START-HERE.txt for customization tips. You can use the template independently of Codex.
 
@@ -15,10 +15,10 @@ Extract the full ZIP and open **WillDM-Template.aep** in After Effects 2027. The
 With Git and Codex installed, run this in PowerShell.
 
 ```powershell
-git clone https://github.com/unfocusedblender-dev/saas-motion-studio.git "$HOME/.codex/skills/saas-motion-studio"
+git clone https://github.com/unfocusedblender-dev/ai-skill-for-saas-motion-videos.git "$HOME/.codex/skills/saas-motion-studio"
 ```
 
-Alternatively, extract the [release ZIP](https://github.com/unfocusedblender-dev/saas-motion-studio/releases/latest) into your Codex skills directory. Check that `saas-motion-studio/SKILL.md` sits directly inside it. If you use a custom CODEX_HOME, use its skills directory. Start a new Codex session.
+Alternatively, extract the [release ZIP](https://github.com/unfocusedblender-dev/ai-skill-for-saas-motion-videos/releases/latest) into your Codex skills directory. Check that `saas-motion-studio/SKILL.md` sits directly inside it. If you use a custom CODEX_HOME, use its skills directory. Start a new Codex session.
 
 ## Try it
 
@@ -47,4 +47,3 @@ Use a new or empty output folder. The script creates a stream report, decode log
 - [After Effects reference source](references/WillDM-Final.jsx.txt)
 
 The archived JSX illustrates the original animation techniques. It depends on unbundled assets and contains automatic project save and render commands. Read it as a reference. The film, audio, logos, accounts and Adobe software are not included.
-
