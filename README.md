@@ -4,6 +4,12 @@ A Codex skill for producing software launch films, product demos and installatio
 
 Start with the product story, review a storyboard and motion test, then build an editable film. The workflow grew out of the [WillDM](https://github.com/unfocusedblender-dev/WillDM) launch video.
 
+## Editable WillDM template
+
+[Download the After Effects project with assets](https://github.com/unfocusedblender-dev/saas-motion-studio/releases/download/v1.0.0/WillDM-Template.zip)
+
+Extract the full ZIP and open **WillDM-Template.aep** in After Effects 2027. The 4K, 60 fps project runs 1 minute 52 seconds. It includes editable UI controls, animation, camera moves, original music, narration text and subtitles. Supply your own voice recording and sound effects. See START-HERE.txt for customization tips. You can use the template independently of Codex.
+
 ## Install
 
 With Git and Codex installed, run this in PowerShell.
@@ -41,3 +47,4 @@ Use a new or empty output folder. The script creates a stream report, decode log
 - [After Effects reference source](references/WillDM-Final.jsx.txt)
 
 The archived JSX illustrates the original animation techniques. It depends on unbundled assets and contains automatic project save and render commands. Read it as a reference. The film, audio, logos, accounts and Adobe software are not included.
+
