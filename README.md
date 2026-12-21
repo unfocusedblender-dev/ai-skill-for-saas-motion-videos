@@ -1,0 +1,43 @@
+# SaaS Motion Studio
+
+A Codex skill for producing software launch films, product demos and installation walkthroughs in Adobe After Effects.
+
+Start with the product story, review a storyboard and motion test, then build an editable film. The workflow grew out of the [WillDM](https://github.com/unfocusedblender-dev/WillDM) launch video.
+
+## Install
+
+With Git and Codex installed, run this in PowerShell.
+
+```powershell
+git clone https://github.com/unfocusedblender-dev/saas-motion-studio.git "$HOME/.codex/skills/saas-motion-studio"
+```
+
+Alternatively, extract the [release ZIP](https://github.com/unfocusedblender-dev/saas-motion-studio/releases/latest) into your Codex skills directory. Check that `saas-motion-studio/SKILL.md` sits directly inside it. If you use a custom CODEX_HOME, use its skills directory. Start a new Codex session.
+
+## Try it
+
+> Use $saas-motion-studio to create a 60-second launch film for my app. Ask me about my audience, brand, product access and audio. Show me the storyboard, motion test and text draft before the full render.
+
+The skill asks about ElevenLabs, supplied music and sound effects, permission to search online, and any unique direction. Delegate optional choices or request approval at a particular stage.
+
+## What you need
+
+- Codex for the workflow and Adobe After Effects for editable project production. The reference project was built with After Effects 2027 on Windows.
+- PowerShell, FFmpeg and FFprobe for the optional review helper.
+- Your own product assets and any required voice, music and sound licenses. ElevenLabs is optional.
+
+## Review a render
+
+```powershell
+./scripts/review.ps1 -Video ./launch.mp4 -OutDir ./review-01
+```
+
+Use a new or empty output folder. The script creates a stream report, decode log and indexed contact sheets at four samples per second. Watch the film at normal speed too.
+
+## Included
+
+- [Production workflow](SKILL.md)
+- [Motion direction and review guide](references/direction.md)
+- [After Effects reference source](references/WillDM-Final.jsx.txt)
+
+The archived JSX illustrates the original animation techniques. It depends on unbundled assets and contains automatic project save and render commands. Read it as a reference. The film, audio, logos, accounts and Adobe software are not included.

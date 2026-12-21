@@ -1,0 +1,4 @@
+interface:
+  display_name: "SaaS Motion Studio"
+  short_description: "Create and refine SaaS launch films in After Effects"
+  default_prompt: "Use $saas-motion-studio to create a launch film for my app, starting with a visual draft."

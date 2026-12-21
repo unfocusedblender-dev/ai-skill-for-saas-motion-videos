@@ -1,0 +1,309 @@
+(function(){
+if(app.project&&(app.project.numItems||app.project.file))return;app.newProject();
+var P=app.project,root=File($.fileName).parent.parent.fsName+"/",scratch="./scratch/";
+try{
+var white="FFFFFF",ink="0D2A34",teal="007861",dim="3E5C65",mint="C3F7E2",mist="EFF7F6",border="D9E8E5",c,D,i,j,x,y,l,a,b,h,q;
+var cuts=P.items.addFolder("01    Sequences"),sound=P.items.addFolder("04    Sound");
+function comp(n,d){var z=P.items.addComp(n,3840,2160,1,d,60);z.motionBlur=true;z.shutterAngle=60;z.motionBlurSamplesPerFrame=5;return z}
+function get(n,f){var a=P.importFile(new ImportOptions(new File(root+n)));a.parentFolder=f;return a}
+var film=comp("00    WillDM    UHD 60",112),stems=comp("01    Stems for remix",112),track=film.layers.add(get("Audio/Mix.wav",sound));
+get("Audio/Jessica.mp3",sound);get("Audio/sharp-pop-328170.mp3",sound);
+
+var sounds=["Dialogue","Daylight","Interactions"];for(i=0;i<3;i++)stems.layers.add(get("Audio/"+sounds[i]+".wav",sound));
+for(i=0;i<224;i++)track.marker.setValueAtTime(i/2,new MarkerValue(i%4?"":"Bar "+(i/4+1)));
+function rgb(n){var v=parseInt(n,16);return [(v>>16)/255,((v>>8)&255)/255,(v&255)/255]}
+function key(p,t,v){p.setValueAtTime(t,v);var k=p.nearestKeyIndex(t),a=[],b=[],n=p.keyInTemporalEase(k).length;for(var i=0;i<n;i++){a.push(new KeyframeEase(0,72));b.push(new KeyframeEase(0,39))}p.setTemporalEaseAtKey(k,a,b);if(p.propertyValueType==PropertyValueType.ThreeD_SPATIAL||p.propertyValueType==PropertyValueType.TwoD_SPATIAL){p.setSpatialAutoBezierAtKey(k,false);var z=p.value.length==3?[0,0,0]:[0,0];p.setSpatialTangentsAtKey(k,z,z)}}
+function pos(l,t,x,y){key(l.position,t,[x,y])}
+function sc(l,t,n){key(l.scale,t,[n,n])}
+function slide(l,t,x,y,u,v,d){l.inPoint=t;pos(l,t,x,y);pos(l,t+d,u,v);l.motionBlur=true;return l}
+function fade(l,t,d){l.inPoint=t;key(l.opacity,t,0);key(l.opacity,t+d,100);return l}
+function exit(l,t){key(l.opacity,t,100);key(l.opacity,t+.19,0);l.outPoint=t+.2}
+function shp(n,x,y){var l=c.layers.addShape();l.name=n;l.position.setValue([x,y]);return l}
+function fill(g,h){g.addProperty("ADBE Vector Graphic - Fill").property("Color").setValue(rgb(h))}
+function rect(n,x,y,w,h,r,col,stroke){var l=shp(n,x,y),g=l.property("Contents"),a=g.addProperty("ADBE Vector Shape - Rect");a.property("Size").setValue([w,h]);a.property("Roundness").setValue(r);if(col)fill(g,col);if(stroke){var s=g.addProperty("ADBE Vector Graphic - Stroke");s.property("Color").setValue(rgb(stroke));s.property("Stroke Width").setValue(3)}return l}
+function poly(pts,closed){var s=new Shape();s.vertices=pts;s.closed=closed;return s}
+function line(n,x,y,pts,h,w,t,d){var l=shp(n,x,y),g=l.property("Contents");g.addProperty("ADBE Vector Shape - Group").property("Path").setValue(poly(pts,false));var a=g.addProperty("ADBE Vector Graphic - Stroke");a.property("Color").setValue(rgb(h));a.property("Stroke Width").setValue(w);a.property("Line Cap").setValue(2);a.property("Line Join").setValue(2);var e=g.addProperty("ADBE Vector Filter - Trim").property("End");key(e,t,0);key(e,t+d,100);return l}
+function txt(s,x,y,sz,col,max,font){var l=c.layers.addText(s),p=l.property("Source Text"),a=p.value;a.font=font||"SegoeUI-Bold";a.fontSize=sz;a.tracking=font=="Consolas"?0:-42;a.fillColor=rgb(col);a.justification=ParagraphJustification.CENTER_JUSTIFY;p.setValue(a);var r=l.sourceRectAtTime(0,false);if(r.width>max){a.fontSize*=max/r.width;p.setValue(a);r=l.sourceRectAtTime(0,false)}l.anchorPoint.setValue([r.left+r.width/2,r.top+r.height/2]);l.position.setValue([x,y]);l.name=s;return l}
+function rise(s,x,y,sz,col,t,max,font){var l=txt(s,x,y,sz,col,max||1640,font),a=l.property("ADBE Text Properties").property("ADBE Text Animators").addProperty("ADBE Text Animator"),p=a.property("ADBE Text Animator Properties");p.addProperty("ADBE Text Position 3D").setValue([0,Math.min(68,sz*.56),0]);p.addProperty("ADBE Text Opacity").setValue(0);var sel=a.property("ADBE Text Selectors").addProperty("ADBE Text Selector");var start=sel.property("ADBE Text Percent Start");key(start,t,0);key(start,t+.53,100);l.inPoint=t;l.motionBlur=true;return l}
+function small(s,x,y,t,w){var l=txt(s,x,y,36,dim,w||1470,"SegoeUI");slide(l,t,x,y+17,x,y,.36);return fade(l,t,.34)}
+function logo(x,y,k,t){
+var a=c.layers.add(get("Boards/Disc.png",library));a.position.setValue([x,y]);a.name="WillDM   •   disc";
+bounce(a,t,50*k);line("WillDM   •   stroke",x,y,[[-158*k,-90*k],[-80*k,65*k],[0,-79*k],[80*k,65*k],[158*k,-90*k]],white,45*k,t+.16,.44);line("WillDM   •   arrow",x,y,[[-47*k,105*k],[0,143*k],[47*k,105*k]],"A8FFDC",31*k,t+.5,.26)}
+function brand(x,y,size,t){var a=c.layers.add(get("Boards/WillDM-Round.png",library));a.position.setValue([x,y]);a.name="WillDM   /   round";a.inPoint=t;a.scale.setValue([size/10.24,size/10.24]);return a}
+function pointer(x,y,u,v,t,hold){var l=shp("Pointer",x,y),g=l.property("Contents");g.addProperty("ADBE Vector Shape - Group").property("Path").setValue(poly([[0,0],[7,49],[18,37],[31,60],[42,54],[28,31],[48,29]],true));fill(g,ink);var s=g.addProperty("ADBE Vector Graphic - Stroke");s.property("Color").setValue(rgb(white));s.property("Stroke Width").setValue(3);slide(l,t-.63,x,y,u,v,.61);fade(l,t-.63,.16);sc(l,t-.06,94);sc(l,t+.045,76);sc(l,t+.21,94);exit(l,t+(hold||.39));var r=rect("Interaction",u,v,58,58,29,null,teal);r.inPoint=t;sc(r,t,30);sc(r,t+.32,140);exit(r,t+.13)}
+
+var sea="00AC8B",blue="3562C8",lilac="E8EDFF",peach="FFE8CE",rig,idx=0;
+var bg=film.layers.addSolid(rgb(white),"Pearl",1920,1080,1,112),r=bg.property("Effects").addProperty("ADBE Ramp");r.property(2).setValue(rgb(white));r.property(5).setValue(2);r.property(6).setValue(6);
+for(i=0;i<30;i++){key(r.property(1),4*i,[960+290*Math.sin(i*2),490+260*Math.cos(i)]);key(r.property(3),4*i,[2080+140*Math.cos(i),1330]);key(r.property(4),4*i,rgb(["C2EEE7","C1D5FD","A7F2DA"][i%3]))}
+
+
+bg.scale.setValue([200,200]);var cam=film.layers.addCamera("Current   •   50mm travelling camera",[960,540]);cam.autoOrient=AutoOrientType.CAMERA_OR_POINT_OF_INTEREST;cam.property("ADBE Camera Options Group").property("ADBE Camera Zoom").setValue(4340);
+var C=cam.property("ADBE Transform Group"),cp=C.property("ADBE Position"),interest=C.property("ADBE Anchor Point");
+function frame(t,x,y,z){key(cp,t,[960+x,540+y,z]);key(interest,t,[960,540,0])}
+function space(l,t,e,z){l.threeDLayer=true;l.motionBlur=true;l.inPoint=t;l.outPoint=e;l.position.setValue([960,540,z]);return l}
+
+var library=P.items.addFolder("02    WillDM   •   Brand"),files={};
+function finishScene(){if(!c)return;var hub=c.layers.addNull();hub.name="UHD • double resolution";hub.anchorPoint.setValue([0,0]);hub.position.setValue([0,0]);hub.scale.setValue([200,200]);for(var ii=2;ii<=c.numLayers;ii++){var child=c.layer(ii);if(!child.parent)child.setParentWithJump(hub)}}
+function scene(n,t,e,style){finishScene();D=e-t;c=comp((++idx)+"    "+n,D);c.parentFolder=cuts;film.markerProperty.setValueAtTime(t,new MarkerValue(n));rig=film.layers.add(c);rig.startTime=t;rig.threeDLayer=true;rig.motionBlur=true;rig.position.setValue([960,540,0]);rig.anchorPoint.setValue([1920,1080,0]);rig.scale.setValue([50,50,50]);
+if(t===0)frame(0,0,0,-1250);
+var s=style||"hold";
+if(s=="glide"){frame(t+.78,-366,129,-2310);frame(e-.49,258,-103,-2080)}
+if(s=="back"){frame(t+.13,52,0,-1830);frame(t+1.09,0,0,-2350);frame(e-.34,-120,50,-2220)}
+if(s=="push"){frame(t+.45,0,-67,-2390);frame(e-.27,0,0,-1920)}
+if(s=="hold"){frame(t+.38,0,0,-2240);frame(e-.34,0,0,-2150)}
+if(s=="tilt"){frame(t+.28,240,341,-2310);frame(t+1.01,107,30,-2150);frame(e-.39,-150,0,-2170)}
+if(s=="pop"){frame(t+.27,0,0,-2180);frame(e-.44,0,0,-2180);key(rig.position,t,[960,540,740]);key(rig.position,t+.35,[960,540,-55]);key(rig.position,t+.6,[960,540,0])}
+if(s=="glide"||s=="tilt"){key(rig.yRotation,t,s=="glide"?-13:8);key(rig.yRotation,t+.69,0)}
+if(t){key(rig.opacity,t,51);key(rig.opacity,t+.12,100)}
+if(e<112){key(rig.opacity,e-.135,100);key(rig.opacity,e,38)}else frame(e,0,0,-2110)
+function zoom(at,z){key(rig.scale,at,[z,z,z])}
+if(t==26||t==64||t==73||t==94){zoom(t,40);zoom(t+.56,50)}
+if(e==26||e==36||e==64||e==73||e==78||e==94||e==102){zoom(e-.52,50);zoom(e,45);key(rig.opacity,e-.24,96);key(rig.opacity,e,6)}
+if(t==44||t==56||t==86){zoom(t,54);zoom(t+.44,50)}
+if(e==44||e==86||e==98){zoom(e-.39,50);zoom(e,55)}
+if(t==52||t==56)key(rig.opacity,t,100);
+if(e==52||e==56)key(rig.opacity,e,100)
+}
+function bounce(l,t,s){l.inPoint=t;sc(l,t,s*.62);sc(l,t+.315,s*1.048);sc(l,t+.525,s);l.motionBlur=true;return l}
+function plate(x,y,w,h,t,name){var a=rect("Soft edge",x,y+14,w+6,h+7,43,"9DBBC6");a.opacity.setValue(22);var b=rect(name||"Window",x,y,w,h,41,white,"D4E7E9");a.inPoint=b.inPoint=t;return b}
+var bits=P.items.addFolder("03    Interface   /   editable");
+function ui(n,k,x,y,w,h,X,Y,m,t,how,end){
+var outer=c,W=w*5,H=h*5,midX=W/2,midY=H/2;
+c=P.items.addComp(n,W,H,1,D,60);c.parentFolder=bits;
+function tile(label,xx,yy,ww,hh,rad,col,outline){return rect(label,xx,yy,ww,hh,rad,col,outline)}
+function textAt(s,xx,yy,sz,col,limit,font){var a=txt(s,xx,yy,sz,col||ink,limit||W-16,font||"SegoeUI-Semibold");return a}
+function left(s,xx,yy,sz,col,limit,font){var a=textAt(s,0,yy,sz,col,limit||W-xx-10,font);a.position.setValue([xx+a.sourceRectAtTime(0,false).width/2,yy]);return a}
+function panel(col){return tile("Surface",midX,midY,W,H,0,col||white)}
+function button(s,yes,sz){tile("Button",midX,midY,W-12,H-22,28,yes?teal:white,yes?null:"C6D6DB");textAt(s,midX,midY,sz||48,yes?white:ink,W-40)}
+function archive(xx,yy,z){tile("Badge",xx,yy,z,z,z*.22,"DBF7ED");tile("Bin",xx,yy+z*.06,z*.47,z*.38,z*.04,null,teal);tile("Lid",xx,yy-z*.16,z*.56,z*.13,z*.02,"DBF7ED",teal);tile("Handle",xx,yy,z*.17,z*.04,2,teal)}
+function check(xx,yy,on,size){tile("Checkbox",xx,yy,size,size,7,on?teal:white,on?null:"9BAEB6");if(on){var z=size*.28;var g=shp("Checked",xx,yy).property("Contents");g.addProperty("ADBE Vector Shape - Group").property("Path").setValue(poly([[-z,0],[-z*.22,.8*z],[z,-.8*z]],false));var p=g.addProperty("ADBE Vector Graphic - Stroke");p.property("Color").setValue(rgb(white));p.property("Stroke Width").setValue(5)}}
+if(n=="Archive"||n=="Archive icon"){archive(midX,midY,H*.91)}
+else if(n=="Library"){
+ var labels=["All downloads","Downloading","Queued","Paused","Finished","Failed","Video","Music","Documents","Archives","Programs"];
+ for(var j=0;j<labels.length;j++){var y0=93+j*135+(j>5?95:0);if(!j)tile("Selection",midX,y0,W-20,108,22,"16494C");tile("Key",62,y0,25,25,8,null,j?white:mint);left(labels[j],120,y0,50,j?white:mint,W-170)}
+ left("Settings",120,H-78,55,white)}
+else if(n=="Toolbar"){left("All downloads",81,119,103);left("1 file     /     1 queued",84,251,55,dim);tile("Add",W-322,134,550,145,27,teal);textAt("+   Add download",W-322,134,59,white,480);left("Resume          Pause          Priority          Folder          More",90,403,56,dim)}
+else if(n=="Queue headings"){panel("EEF4F6");left("File name",113,midY,49);left("Size",1303,midY,49);left("Status",1590,midY,49);left("Progress",2090,midY,49);left("Priority",2660,midY,49)}
+else if(n=="Library space"){tile("Lower border",midX,H-64,W-113,5,2,border);left("1 shown      /      1 queued",104,H-24,42,dim)}
+else if(n.indexOf("queued")>=0){archive(116,midY,135);left("Orbit.zip",226,midY,73);left("22.5 MB",1235,midY,51,dim);tile("Queued",1630,midY,260,99,46,lilac);textAt("Queued",1630,midY,54,blue);left("0%",2020,midY,56);tile("Progress",2320,midY,307,26,12,border);left("Normal",2588,midY,57)}
+else if(n=="Choose video quality"){left(n,28,80,89);left("Choose an audio language and video format.",31,211,53,dim)}
+else if(n=="Audio language"||n=="Switch to English"){panel();left("Audio language",34,56,57);tile("Language",midX,174,W-66,128,18,"F2F6F8",border);left(k=="M"?"Hindi (hi)  ·  Original audio":"English (en)  ·  Auto-dubbed",62,174,56,ink,W-228);textAt("⌄",W-108,166,63,dim,77);left("Original soundtrack selected by default.",34,275,41,dim)}
+else if(n.indexOf("Format ")==0||n=="Release 1080p"||n=="Select 720p"){var ix=(y-137)/25,on=k=="M"?ix==1:ix==2;panel();tile("Option",midX,midY,W-50,H-5,13,on?"DFF6EE":"F5F8FA");left(["2160p","1080p","720p","480p"][ix],61,midY,51,ink,180);left(["3840 × 2160","1920 × 1080","1280 × 720","854 × 480"][ix],289,midY,50,ink,394);left("MP4     30 fps",746,midY,45,dim,379);left("Merge audio",1120,midY,43,teal);if(on)check(W-112,midY,true,53)}
+else if(n=="Torrent title"){left("Add torrent",27,midY,84)}
+else if(n=="Choose files"){left("Orbit   /   Choose files to download",26,midY,54,dim)}
+else if(n.indexOf("File ")==0||n=="Deselect Preview"){var ix=(y-196)/21;panel();check(79,midY,k!="U",49);left(["Orbit/Orbit.wav","Orbit/Preview.mp4","Orbit/Notes.txt"][ix],158,midY,54);left(["128 KB","512 KB","16 KB"][ix],1755,midY,49,dim);tile("Rule",midX,H-2,W-50,2,0,border)}
+else if(n=="Three selected"||n=="Two selected"){textAt(k=="T"?"3 selected   /   656 KB":"2 selected   /   144 KB",midX,midY,53,k=="T"?dim:teal)}
+else if(n=="Add downloads"){left(n,37,midY,86)}
+else if(n.indexOf("Paste ")==0){panel();left("File URLs",32,49,57);tile("Input",midX,259,W-62,303,25,white,teal);if(k=="B")left("http://127.0.0.1:49239/Orbit.zip",78,193,58,ink,W-150,"Consolas")}
+else if(n=="Orbit.zip"){textAt(n,midX,midY,68,ink,W-12,"SegoeUI-Bold")}
+else if(n=="Archive name"){archive(87,midY,145);left("Orbit.zip",194,midY,65)}
+else if(n=="Finished"){tile("Badge",midX,midY,W-10,H-30,50,"D9F7EA");textAt(n,midX,midY,48,teal)}
+else if(n=="100 percent"){textAt("100%",midX,49,58,teal);tile("Filled",midX,104,W-30,19,9,teal)}
+else if(n=="Welcome"||n=="Ready"||n=="Settings header")left(n=="Welcome"?"Welcome to WillDM":n=="Ready"?"WillDM is ready":"Settings",37,midY,84)
+else if(n=="Helper info"||n=="Next steps"){left(n=="Helper info"?"Installs WillDM and its browser connector.":"Paste a link with Ctrl+V or choose Video link.",38,34,52,dim);left(n=="Helper info"?"Setup downloads and verifies the video and torrent tools.":"Open Settings to connect your browser.",38,100,52,dim)}
+else if(n=="Folder"||n=="Start menu"){tile("Info",midX,midY,W-74,H-30,29,"F3F7FA");left(n=="Folder"?"%LOCALAPPDATA%\\WillDM":"Find WillDM in the Start menu.",81,midY,51,dim)}
+else if(n=="Desktop shortcut"){check(60,midY,false,46);left("Create a desktop shortcut",115,midY,48)}
+else if(n=="Settings"){tile("Sidebar",midX,midY,W-15,H-15,25,"1C394B");textAt("Settings",midX,midY,63,white)}
+else if(n=="Chrome and Brave"){left(n,29,61,61);left("Load the extension in Chrome or Brave.",30,158,49,dim);left("WillDM catches supported download links.",30,235,49,dim)}
+else if(n=="Confirm"){left("Download this file?",32,66,76);left("127.0.0.1",34,164,48,dim)}
+else if(n=="Name and size"){tile("File",midX,midY,W-52,H-31,36,"F2F6FA");left("Orbit.zip",81,89,62);left("23,040.0 KiB",82,177,47,dim)}
+else if(n=="Archive destination"){left("Save to",30,44,51);tile("Path",555,154,1053,121,29,white,border);left("C:\\Downloads\\WillDM\\Archives",65,154,46,ink,991);textAt("Browse",1239,154,47)}
+else button(n=="Running"?"Pause":n,/^(Pause|Resume|Running|Install|Open WillDM|Add to queue|Use WillDM)$/.test(n),n=="Open extension folder"?60:48);
+var subcomp=c;c=outer;var l=c.layers.add(subcomp);l.name=n;l.collapseTransformation=true;l.position.setValue([X,Y]);l.scale.setValue([m*20,m*20]);l.inPoint=t;l.motionBlur=true;
+if(how=="pop")bounce(l,t,m*20);
+if(how=="up"||how=="left"||how=="down"){slide(l,t,X+(how=="left"?-108:0),Y+(how=="up"?74:how=="down"?-71:0),X,Y,.46);fade(l,t,.2)}
+if(how=="fade")fade(l,t,.18);if(end)exit(l,end);return l}
+function group(n,num,x,y){var k=c.layers.addNull();k.name=n;k.position.setValue([x,y]);for(var m=2;m<=num+1;m++){var b=c.layer(m);if(!b.parent)b.parent=k}return k}
+function move(k,t,x,y,s){pos(k,t,x,y);sc(k,t,s)}
+function lift(l,t,x,y,m,t2){var p=l.position.value,s=l.scale.value[0];pos(l,t,p[0],p[1]);sc(l,t,s);pos(l,t+.47,x,y);sc(l,t+.47,m*20);if(t2){pos(l,t2,x,y);sc(l,t2,m*20);pos(l,t2+.46,p[0],p[1]);sc(l,t2+.46,s)}}
+function tap(x,y,t){pointer(x+201,y+146,x,y,t,.16)}
+function halo(x,y,w,h,t,end){var b=rect("Selection",x,y,w,h,18,null,sea);fade(b,t,.19);sc(b,t,107);sc(b,t+.33,100);exit(b,end);return b}
+function morph(n,x,y,w,h,t,W,H,d,color){var a=rect(n,x,y,w,h,Math.min(52,h/2),color),p=a.property("Contents").property(1);a.inPoint=t;key(p.property("Size"),t,[w,h]);key(p.property("Size"),t+d,[W,H]);key(p.property("Roundness"),t,h/2);key(p.property("Roundness"),t+d,Math.min(H/2,46));return a}
+function sweep(t,x,y,sz,col){var p=rect("Tap pulse",x,y,sz,sz,sz/2,null,col);p.inPoint=t;sc(p,t,20);sc(p,t+.54,134);exit(p,t+.31)}
+function out(l,t){var p=l.position.valueAtTime(t,false);pos(l,t,p[0],p[1]);pos(l,t+.235,p[0],p[1]-32);exit(l,t+.04)}
+function word(s,t,y,size,col,end,w,font){var a=txt(s,960,y,size,col||ink,w||1230,font);slide(a,t,960,y+52,960,y,.39);fade(a,t,.137);if(end)out(a,end);return a}
+function mid(s,t,end,sz,col){return word(s,t,540,sz||104,col,end)}
+function tag(s,t,end){return word(s,t,364,43,dim,end,1090,"SegoeUI")}
+function sub(s,t,end){return word(s,t,715,43,dim,end,1090,"SegoeUI")}
+function box(n,x,y,w,h,col,t,until,r){var a=rect(n,x,y,w,h,r||h/2,col);a.inPoint=t;pos(a,t,x,y+31);pos(a,t+.34,x,y);fade(a,t,.18);a.motionBlur=true;if(until)exit(a,until);return a}
+function action(s,t,u,w){var b=box(s,960,540,w||610,146,teal,t,u);var a=word(s,t+.08,539,62,white,u,(w||610)-60);return b}
+function click(t){pointer(1185,706,1045,575,t,.15)}
+function arc(n,x,y,r,width,color,t,d,start,len){var pts=[],m=86;for(var ii=0;ii<=m;ii++){var a=((start||0)+(len||360)*ii/m-90)*Math.PI/180;pts.push([r*Math.cos(a),r*Math.sin(a)])}return line(n,x,y,pts,color,width,t,d)}
+function orbit(n,r,t,d,col){var a=arc(n,960,540,r,10,col,t,.53,5,89);key(a.rotation,t,0);key(a.rotation,t+d,355);return a}
+function zip(t,end){var f=rect("Archive",960,540,232,286,29,teal);pos(f,t,960,610);pos(f,t+.44,960,540);fade(f,t,.17);f.inPoint=t;for(var n=0;n<6;n++)box("Zip",950+n%2*20,415+23*n,29,16,mint,t+.14+n*.045,end,4);word("ZIP",t+.35,606,60,white,end);if(end)exit(f,end)}
+function dial(t,r){for(var n=0;n<12;n++){var a=n*Math.PI/6;line("Index",960,540,[[Math.sin(a)*(r-22),Math.cos(a)*(r-22)],[Math.sin(a)*r,Math.cos(a)*r]],teal,8,t+n*.032,.24)}}
+function folderAt(t){box("Tab",873,458,159,93,sea,t,0,24);box("Folder",960,546,337,205,sea,t+.03,0,22);var f=rect("Sheet",960,536,264,165,18,white);slide(f,t+.24,960,322,960,536,.74);fade(f,t+.24,.25);box("Pocket",960,594,350,148,teal,t+.44,0,23);line("Mark",960,590,[[-33,0],[-5,26],[42,-26]],white,13,t+.91,.36)}
+scene("The missing file",0,4,"hold");
+var one=txt("One",960,540,226,ink,890);pos(one,0,960,540);pos(one,.41,747,540);sc(one,0,114);sc(one,.5,100);var two=rise("file.",1198,538,226,teal,.42,550);var w1=one.sourceRectAtTime(0,false).width,w2=two.sourceRectAtTime(1,false).width;pos(one,.41,960-(w2+61)/2,540);two.position.setValue([960+(w1+61)/2,540]);out(one,1.08);out(two,1.16);
+for(i=0;i<4;i++){var side=i%2?1:-1,x=960+side*(326+Math.floor(i/2)*284),y=540+Math.floor(i/2)*35,t=1.34+.1*i;
+var card=rect("Paper",x,y,216,277,21,white,border);var detail=txt(["PDF","MP4","WAV","EXE"][i],x,y+62,50,dim,155);for(j=0;j<3;j++)rect("Lines",x-9*j,y-73+29*j,130-j*18,12,6,"D7E5EB");
+var pack=group("Fan",5,x,y);for(j=2;j<=6;j++)c.layer(j).inPoint=t;move(pack,t,960,540,34);move(pack,t+.71,x,y,100);key(pack.rotation,t,0);key(pack.rotation,t+.71,side*(5+i*3));move(pack,2.93,x,y,100);move(pack,3.77,960,540,32);key(pack.rotation,3.76,0)}
+zip(1.31);var z=group("Pick ZIP",8,960,540);bounce(z,1.31,100);sc(z,3,100);sc(z,3.95,128);
+scene("Two percent",4,8,"push");plate(960,540,1100,485,0);var icon=ui("Archive","R0",155,135,34,34,960,530,5,0,"pop");lift(icon,.52,720,420,2.44);var a=txt("Orbit.zip",1004,418,76,ink,420);fade(a,.71,.3);box("Waiting",960,609,815,38,border,.51);box("2 percent",568,609,29,38,teal,.79);var g=group("Compress",c.numLayers,960,540);move(g,1.11,960,540,100);move(g,1.66,960,540,3);for(i=2;i<=c.numLayers;i++)exit(c.layer(i),1.39);
+var circle=arc("Progress",960,540,236,16,border,1.3,.69);arc("Received",960,540,236,19,teal,1.78,.22,0,7.2);var a=mid("2%",1.57,3.43,187,teal);orbit("Waiting",270,1.71,2.08,teal);var closing=group("Iris",4,960,540);sc(closing,3.41,100);sc(closing,4,54);
+scene("WillDM",8,11,"back");logo(960,540,.584,0);var g=group("Brand",3,960,540);move(g,1.08,960,540,100);move(g,1.79,960,398,76);rise("WillDM",960,646,159,ink,1.31);word("Free for Windows",1.81,805,52,teal);
+scene("Workspace",11,14.75,"glide");plate(960,542,1510,938,0);rect("Sidebar",351,540,250,894,34,"132535");var a=ui("Library","R0",4,60,123,388,351,581,1.92,.08,"fade");var sidebar=txt("WillDM",361,147,28,white,107,"SegoeUI-Semibold");fade(sidebar,.04,.21);ui("Toolbar","R0",131,0,632,101,1085,191,1.92,.1,"down");ui("Queue headings","R0",132,101,630,31,1085,317,1.92,.19,"fade");ui("Library space","R0",132,175,630,289,1085,708,1.92,.22,"fade");var row=ui("Orbit.zip   •   queued","R0",146,132,603,43,1085,388,1.92,.35,"up");var badge=brand(278,147,51,0);var g=group("Dashboard",c.numLayers,960,540);move(g,.9,960,540,100);move(g,1.83,773,766,145);move(g,2.57,773,766,145);move(g,3.53,730,803,173);
+scene("Priority and scheduling",14.75,20,"steady");
+frame(15.16,-162,100,-2290);frame(16.82,104,-17,-2070);frame(17.7,0,62,-2250);frame(19.82,0,0,-2020);
+var label=rise("Priority",960,226,103,ink,.03);out(label,2.25);
+function queueItem(video){
+var n=c.numLayers,y=video?452:686;
+var shadow=rect("Row shadow",960,y+12,1174,195,42,"527E8A");shadow.opacity.setValue(13);
+rect("Queue row",960,y,1170,190,41,white,"D2E6E5");
+if(video){
+rect("Media",509,y,116,116,29,lilac);
+var ico=shp("Play",509,y),gg=ico.property("Contents");gg.addProperty("ADBE Vector Shape - Group").property("Path").setValue(poly([[-15,-26],[27,0],[-15,26]],true));fill(gg,blue);
+}else{ui("Archive icon","R0",156,136,31,31,509,y,4.15,0)}
+var name=txt(video?"Studio.mp4":"Orbit.zip",0,y,67,ink,455);name.position.setValue([631+name.sourceRectAtTime(0,false).width/2,y]);
+rect("Priority field",1306,y,332,99,49,"EFF4F7");
+var normal=txt("Normal",1306,y,45,dim,270);
+if(!video){
+exit(normal,.83);
+var high=rect("High priority",1306,y,332,99,49,mint);bounce(high,.91,100);
+var textHigh=txt("High",1333,y,48,teal,151);fade(textHigh,.97,.14);
+for(var z=0;z<3;z++)box("Priority level",1208+z*18,y+14-z*6,11,14+z*12,teal,.94+.047*z,0,5);
+}
+var g=group(video?"Scheduled item":"Promoted item",c.numLayers-n,960,y);
+move(g,0,960,y+(video?-130:118),82);move(g,.47,960,y,100);move(g,1.21,960,y,100);
+if(video){move(g,1.53,1020,580,81);move(g,1.94,960,686,94);move(g,2.27,960,686,94);move(g,2.85,960,540,100)}
+else{move(g,1.5,919,541,106);move(g,1.91,960,452,102);move(g,2.19,960,452,102);move(g,2.75,960,-197,76)}
+for(var z=2;z<=c.numLayers-n;z++){var a=c.layer(z);a.motionBlur=true;if(video&&a.outPoint>2.9){key(a.opacity,2.69,a.opacity.value);key(a.opacity,2.88,0)}}
+}
+queueItem(true);queueItem(false);tap(1302,694,.92);
+var hd=rise("Schedule a start",960,227,95,ink,2.66);
+var board=morph("Row opens to schedule",960,540,1170,190,2.76,1104,392,.48,white);
+var under=rect("Clock shadow",960,554,1104,392,48,"76ACAA");under.moveAfter(board);under.inPoint=3.12;key(under.opacity,3.12,0);key(under.opacity,3.36,18);
+var timeStart=3.02;
+for(i=0;i<4;i++){
+var x=[623,816,1104,1297][i],t=timeStart+i*.026;
+var tile=rect("Clock tile",x,540,176,249,32,i<2?"E5F8F1":"EEF3FA");fade(tile,t,.23);key(tile.scale,t,[100,9]);key(tile.scale,t+.34,[100,100]);
+var digit=txt(i<2?"2":"0",x,530,175,i<2?teal:ink,141);
+digit.inPoint=t+.05;digit.motionBlur=true;
+var st=digit.property("Source Text");var current=st.value;
+current.text="2159".charAt(i);st.setValueAtTime(t+.05,current);current.text="2200".charAt(i);st.setValueAtTime(3.52,current)
+fade(digit,t+.13,.14);sc(digit,t+.12,78);sc(digit,t+.3,100);if(i>0){key(digit.scale,3.41,[100,100]);key(digit.scale,3.515,[100,0]);key(digit.scale,3.68,[100,105]);key(digit.scale,3.81,[100,100])}
+}
+for(i=0;i<2;i++){var pip=rect("Separator",960,509+i*62,24,24,12,teal);bounce(pip,3.24+i*.08,100)}
+var cap=word("Studio.mp4",3.39,838,51,dim);var ok=rect("Scheduled",755,838,55,55,28,teal);bounce(ok,3.94,100);line("Saved",755,838,[[-12,0],[-3,10],[15,-10]],white,6,4.06,.19);
+scene("One file   •   eight ranges",20,26,"hold");var hd=word("One file.",0,186,100,ink);var heading=rise("Up to eight connections.",960,311,81,teal,.68);var rootDot=rect("One source",960,413,32,32,16,teal);bounce(rootDot,.35,100);
+for(i=0;i<8;i++){var x=960+(i-3.5)*181,tt=.49+Math.abs(i-3.5)*.129;var pts=[[960,413],[x,609],[x,738]];
+var path=line("Connection "+(i+1),0,0,pts,teal,6,tt,.74);exit(path,4.6);var base=rect("Range "+(i+1),x,795,159,45,11,"D3E7E5");bounce(base,tt+.57,100);exit(base,4.69);
+for(j=0;j<3;j++){var p=rect("Data packet",960,413,26,26,13,j%2?blue:sea);var v=tt+.68+j*.76;p.inPoint=v;p.outPoint=v+.78;pos(p,v,960,413);pos(p,v+.49,x,609);pos(p,v+.78,x,763)}
+var seg=rect("Part "+(i+1),x,795,159,45,10,teal);seg.anchorPoint.setValue([-79.5,0]);seg.inPoint=tt+1.28;pos(seg,tt+1.28,x-79.5,795);key(seg.scale,tt+1.28,[1,100]);key(seg.scale,tt+2.96+i*.044,[100,100]);pos(seg,4.55,x-79.5,795);pos(seg,5.22,960+(i-4)*96,702);key(seg.scale,4.55,[100,100]);key(seg.scale,5.22,[61,38]);exit(seg,5.21);var shapeProps=seg.property("Contents").property(1);key(shapeProps.property("Roundness"),4.53,10);key(shapeProps.property("Roundness"),5.22,1)}
+exit(rootDot,4.59);exit(hd,4.52);var ft=word("On servers that support range requests",1.53,932,41,dim);exit(ft,4.54);exit(heading,4.71);var mark=rect("Unified file",960,702,777,17,9,teal);fade(mark,5.19,.11);key(mark.scale,5.35,[100,100]);key(mark.scale,5.81,[66,75]);var s=txt("Orbit.zip",960,540,198,ink,1410);s.inPoint=4.79;s.motionBlur=true;pos(s,4.79,960,622);pos(s,5.19,960,540);sc(s,4.79,64);sc(s,5.2,103);sc(s,5.49,100);fade(s,4.79,.22);
+function dimPanel(w,h,t,u){var a=rect("Focus veil",960,540,w,h,42,white);a.inPoint=t;key(a.opacity,t,0);key(a.opacity,t+.35,91);if(u){key(a.opacity,u,91);key(a.opacity,u+.32,0)}return a}
+function tick(x,y,t){var a=rect("Saved",x,y,64,64,32,teal);bounce(a,t,100);line("Tick",x,y,[[-15,0],[-4,11],[16,-11]],white,6,t+.09,.21)}
+function vanish(t){for(var k=1;k<=c.numLayers;k++){var a=c.layer(k);if(a.outPoint>t&&a.inPoint<t){key(a.opacity,t,a.opacity.valueAtTime(t,false));key(a.opacity,t+.22,0);a.outPoint=t+.24}}}
+scene("Choose a video format",26,32,"tilt");
+plate(960,540,1510,863,0);
+ui("Choose video quality","M",11,11,401,54,960,244,3.46,.01,"fade");
+ui("Audio language","M",11,72,401,61,960,466,3.46,.04,"fade");
+for(i=0;i<4;i++)ui("Format "+(i+1),"M",11,137+25*i,401,25,960,631+87*i,3.46,.13+i*.07,"up");
+ui("Release 1080p","Q",11,162,401,25,960,718,3.46,2.69,"fade");
+ui("Select 720p","Q",11,187,401,25,960,805,3.46,2.72,"fade");
+ui("Switch to English","Q",11,72,401,61,960,466,3.46,4.46,"fade");
+var g=group("Follow the selected control",c.numLayers,960,540);
+move(g,1.26,960,540,100);move(g,2.16,1460,180,136);move(g,3.07,1460,180,136);move(g,3.97,1420,625,129);move(g,4.98,1420,625,129);move(g,5.84,960,540,99);
+tap(695,542,2.68);halo(641,539,221,103,2.76,3.01);tap(809,552,4.39);halo(882,551,706,112,4.48,4.87);
+scene("Torrent • keep two files",32,36,"pop");plate(960,540,1500,744,0);
+ui("Torrent title","T",12,12,403,29,960,277,3.35,.01);
+ui("Choose files","T",12,174,403,19,960,375,3.35,.02);
+for(i=0;i<3;i++)ui("File "+(i+1),"T",12,196+i*21,403,21,960,453+87*i,3.35,.075*i+.06,"up");
+ui("Deselect Preview","U",12,217,403,21,960,540,3.35,1.79,"fade");
+ui("Three selected","T",13,343,116,18,960,766,4.38,.4,"fade",1.86);
+ui("Two selected","U",13,343,116,18,960,766,4.38,2.03,"pop");
+var g=group("Focus on selection",c.numLayers,960,540);
+move(g,.57,960,540,100);move(g,1.37,1523,540,135);move(g,1.89,1523,540,135);move(g,2.54,960,540,100);move(g,2.76,960,540,100);move(g,3.61,960,236,133);
+tap(683,540,1.76);halo(960,766,542,97,2.36,2.61);
+scene("Copy link",36,39.55,"back");zip(.01);var icon=group("Archive",8,960,540);move(icon,0,960,540,114);move(icon,.53,960,440,95);move(icon,1.29,960,440,95);move(icon,1.94,960,249,47);
+var a=rise("Orbit.zip",960,689,107,ink,.35);pos(a,1.29,960,689);pos(a,1.94,960,366);sc(a,1.29,100);sc(a,1.94,58);
+var b=morph("Context action",960,548,146,134,1.64,504,134,.44,teal);bounce(b,1.64,100);
+word("Copy link",1.94,547,54,white,2.83);tap(1034,566,2.84);word("Copied",3,547,55,white);
+scene("Paste and queue",39.55,44,"hold");plate(960,540,1430,826,0);
+ui("Add downloads","B",12,10,325,36,960,265,4,.01,"fade");
+ui("Paste target","A",12,47,325,86,960,540,4,.04,"fade");
+ui("Paste address","B",12,47,325,86,960,540,4,.79,"fade");
+
+var cancel=ui("Cancel","B",207,215,54,33,1195,825,4,0,"fade",1.63);
+var add=ui("Add to queue","B",261,215,75,33,1451,825,4,.03,"pop",3.46);
+var veil=dimPanel(1418,816,1.85);veil.moveAfter(add);lift(add,1.85,960,540,5);tap(1006,547,3.24);
+var bar=morph("Begin download",960,540,349,114,3.56,1165,22,.73,teal);fade(bar,3.56,.16);
+scene("Eight active connections",44,52,"steady");frame(44.43,-151,95,-2280);frame(46.3,0,0,-2040);frame(49.62,0,0,-1970);frame(51.8,68,0,-2210);
+plate(960,540,1530,719,0);
+rise("Download details",960,306,71,ink,0);
+var clip=ui("Orbit.zip","R1",155,151,63,21,960,414,3.48,.11,"fade");
+var whole=rect("Track",960,518,1296,20,10,border);var loadBar=line("Overall progress",322,518,[[0,0],[1276,0]],teal,19,0,7.82);var pc=loadBar.property("Contents").property("ADBE Vector Filter - Trim").property("End");pc.expression="ease(time,0.38,7.16,0,100)";loadBar.inPoint=.41;
+for(i=0;i<8;i++){var x=960+(i-3.5)*162;var pl=rect("Part "+(i+1),x,593,151,27,7,"E2EBED");var fillbar=rect("Data "+(i+1),x-75.5,593,151,27,6,teal);fillbar.anchorPoint.setValue([-75.5,0]);fillbar.scale.expression="[ease(time,0.38,7.16,0,100),100]";var pp=group("Segment "+(i+1),2,x,593);move(pp,1.36,x,593,100);move(pp,2.06+Math.abs(i-3.5)*.12,x,593,102);move(pp,4.15,x,593,102);move(pp,5.06,x,593,100);key(pp.scale,1.37,[100,100]);key(pp.scale,2.06+Math.abs(i-3.5)*.12,[96,330]);key(pp.scale,4.15,[96,330]);}
+word("8 parts     /     8 active connections",.19,707,42,dim,6.92);word("Download complete",7.13,707,43,teal);
+var meter=txt("100%",960,807,76,teal,300);meter.property("Source Text").expression="Math.round(ease(time,0.38,7.16,0,100))+'%'";meter.anchorPoint.expression="var r=sourceRectAtTime(time,false);[r.left+r.width/2,r.top+r.height/2]";fade(meter,0,.11);sc(meter,7.06,100);sc(meter,7.24,114);sc(meter,7.48,100);
+scene("Pause and resume",52,56,"hold");plate(960,540,1530,719,0);word("Transfer controls",.01,354,68,ink);
+var control=rect("Transfer control",960,540,410,138,36,teal);bounce(control,0,100);var pause1=txt("Pause",960,540,56,white,362);fade(pause1,.06,.14);exit(pause1,.59);var resume=txt("Resume",960,540,56,white,362);fade(resume,.77,.12);exit(resume,1.6);var again=txt("Pause",960,540,56,white,362);fade(again,1.78,.13);
+for(i=0;i<2;i++){var t=.63+i*1.055;sc(control,t-.07,100);sc(control,t+.02,95);sc(control,t+.22,100)}
+tap(992,547,.635);tap(999,542,1.69);
+for(i=0;i<26;i++){var x=960+(i-12.5)*31;var pulse=rect("Transfer activity",x,734,14,92,7,i%3?teal:sea);pulse.scale.expression="var t=time<0.66?time:time<1.74 ? .66:time-1.08;[100,18+Math.abs(Math.sin(t*4.9+index*.42))*68]";fade(pulse,.05,.16);exit(pulse,3.69)}
+scene("Open folder",56,59.5,"hold");plate(960,540,1530,719,0);
+ui("Archive name","R8",155,134,122,36,644,540,3.79,0,"left",1.26);
+ui("Finished","R8",459,137,51,29,975,540,4.51,.27,"pop",1.26);
+ui("100 percent","R8",559,137,103,29,1363,540,3.67,.41,"fade",1.26);
+var btn=ui("Open folder","R7",156,318,74,33,960,540,5,1.49,"pop");word("Download complete",1.48,385,53,teal);tap(988,545,2.53);sweep(2.56,990,542,161,sea);
+scene("Archives",59.5,64,"back");
+box("Folder tab",868,443,168,108,sea,.06,0,22);box("Folder back",960,555,412,259,sea,.08,0,32);
+zip(.03);var z=group("Drop Orbit.zip",8,960,540);move(z,.01,960,337,74);move(z,.54,960,285,74);move(z,1.35,960,600,50);
+var pocket=rect("Pocket",960,607,424,184,32,teal);slide(pocket,.18,960,689,960,607,.48);fade(pocket,.18,.23);line("Filed",960,610,[[-42,-5],[-11,26],[44,-34]],white,15,1.29,.42);
+rise("Orbit.zip",960,270,96,ink,1.61);var path=rise("Downloads    /    WillDM    /    Archives",960,817,53,teal,2.08,1300);line("Folder underline",960,881,[[209,0],[420,0]],sea,7,2.86,.47);
+scene("Find the release",64,69,"tilt");var logoA=brand(960,360,196,0);bounce(logoA,0,196/10.24);var name=rise("GitHub Releases",960,590,113,ink,.29);var header=group("Release heading",2,960,495);move(header,.98,960,495,100);move(header,1.71,960,290,66);
+var pill=morph("Address bar",960,544,123,129,1.19,1540,147,.64,white);var url=rise("github.com/unfocusedblender-dev/WillDM",960,543,60,teal,1.7,1424,"Consolas");
+var choice=box("Release",960,787,438,107,teal,2.61);var a=word("Latest release",2.71,787,47,white);var rel=group("Release control",2,960,787);move(rel,3.33,960,787,100);move(rel,3.92,960,541,116);exit(pill,3.33);exit(url,3.31);tap(1040,555,4.22);
+scene("Choose setup",69,73,"steady");frame(69.38,120,150,-2370);frame(71.73,0,0,-2080);
+word("Release assets",.02,208,90,ink,1.68);
+var rows=["SHA256SUMS.txt","WillDM-Setup.exe","WillDM-Extension.zip"];
+for(i=0;i<3;i++){var y=372+i*168,t=.06+i*.08;var a=rect("Asset",960,y,1258,142,34,white,border);slide(a,t,960,y+96,960,y,.53);fade(a,t,.21);var b=rise(rows[i],960,y,54,i==1?teal:dim,t+.04,954,"Consolas");if(i!=1){out(b,1.54);exit(a,1.54)}else{halo(960,540,1258,142,.65,1.77)}}
+tap(1117,558,1.41);var progress=line("Save installer",960,638,[[-573,0],[573,0]],sea,13,1.53,1.02);tick(960,349,2.58);word("Run setup",2.58,754,53,teal);tap(1038,549,3.32);
+scene("Setup",73,78,"tilt");
+plate(960,540,1258,843,0);var top=rect("Header   /   top corner radius 41",960,221,1258,206,41,"122535");rect("Header baseline",960,304,1258,86,0,"122535");
+brand(447,239,108,0);var name=txt("WillDM",651,235,59,white,218,"SegoeUI-Semibold");var ver=txt("WINDOWS    /    3.0.8",1365,235,27,"89E6CF",300,"Consolas");
+var welcome=txt("Welcome to WillDM",0,423,57,ink,1100,"SegoeUI-Semibold");welcome.position.setValue([400+welcome.sourceRectAtTime(0,false).width/2,423]);fade(welcome,0,.18);exit(welcome,1.6);ui("Helper info","I",10,106,342,29,960,531,3.42,.04,"fade",1.62);ui("Folder","I",10,137,342,35,960,651,3.42,.1,"fade",1.64);ui("Desktop shortcut","I",10,174,342,21,960,755,3.42,.14,"fade",1.64);
+ui("Cancel","I",211,200,51,32,1151,873,3.42,.2,"fade",.66);var btn=ui("Install","I",263,200,83,32,1382,873,3.42,.21,"pop",1.6);
+var shade=rect("Soft focus",960,650,1242,577,33,white);key(shade.opacity,0,0);key(shade.opacity,.55,0);key(shade.opacity,.99,89);key(shade.opacity,1.64,89);key(shade.opacity,1.95,0);shade.moveAfter(btn);lift(btn,.6,960,542,5);tap(998,546,1.31);
+var p=morph("Install progress",960,540,394,105,1.73,901,22,.35,teal);exit(p,2.32);
+var ready=txt("WillDM is ready",0,430,57,ink,1100,"SegoeUI-Semibold");ready.position.setValue([400+ready.sourceRectAtTime(0,false).width/2,430]);fade(ready,2.48,.21);ui("Next steps","O",10,104,342,27,960,534,3.42,2.6,"up");ui("Start menu","O",10,136,342,39,960,660,3.42,2.68,"fade");ui("Finish","O",214,177,48,34,1153,836,3.42,2.72,"fade",3.07);var btn=ui("Open WillDM","O",263,178,83,33,1382,836,3.42,2.71,"pop");
+var shade=rect("Soft focus",960,650,1240,578,32,white);key(shade.opacity,3.12,0);key(shade.opacity,3.58,93);shade.moveAfter(btn);lift(btn,3.13,960,540,5);tap(1009,550,3.86);sweep(3.87,1007,550,178,sea);
+scene("Connect a browser",78,81,"push");
+word("Connect your browser",0,297,73,ink);
+var b=rect("Browser window",960,559,938,295,46,white,border);bounce(b,.04,100);for(i=0;i<3;i++)box("Tab dot",546+i*30,468,18,18,[teal,sea,"9CD8CF"][i],.27+i*.06);
+var first=word("Chrome",.46,565,106,blue,1.36);var second=word("Brave",1.59,565,106,ink);
+var underline=morph("Active tab",960,664,97,9,.74,344,9,.53,sea);pos(underline,1.29,960,664);pos(underline,1.55,1020,664);pos(underline,1.95,960,664);
+scene("Extension folder",81,86,"steady");frame(81,235,111,-2290);frame(82,0,0,-2160);frame(85.52,0,0,-2040);
+var p=rect("Library",960,540,633,202,37,"122535");ui("Settings","R1",7,428,116,30,960,540,4.8,.02,"fade");tap(969,542,.79);vanish(.9);
+plate(960,540,1466,784,1.05);ui("Settings header","G",11,10,328,34,960,269,4,1.06,"down");ui("Chrome and Brave","G",11,291,328,63,960,477,4,1.11,"fade");var open=ui("Open extension folder","G",12,355,326,29,960,721,4,1.27,"up");var pale=dimPanel(1449,768,2.21);pale.moveAfter(open);lift(open,2.16,960,540,4.17);tap(988,548,3.27);var folderpath=rise("%LOCALAPPDATA%\\WillDM\\Chrome",960,703,47,teal,3.41,1337,"Consolas");tick(960,368,3.43);
+scene("Extensions page",86,90,"hold");plate(960,540,1340,648,0);var a=rise("chrome://extensions",960,476,63,ink,.01,1180,"Consolas");var b=rise("brave://extensions",960,612,63,ink,.22,1180,"Consolas");out(a,1.29);out(b,1.38);
+word("Developer mode",1.56,361,69,ink);box("Off",960,557,333,162,border,1.49);fade(rect("Enabled",960,557,333,162,81,teal),2.46,.19);var knob=rect("Switch",875,557,131,131,66,white);fade(knob,1.76,.18);pos(knob,2.45,875,557);pos(knob,2.76,1045,557);tap(1024,563,2.43);word("On",2.71,740,47,teal);
+scene("Load extension",90,94,"pop");action("Load unpacked",.01,.98,638);tap(1038,557,.75);
+folderAt(1.08);word("WillDM    /    Chrome",1.57,825,57,ink);
+var fol=group("Selected folder",6,960,540);move(fol,2.12,960,540,100);move(fol,2.68,960,227,62);
+action("Select Folder",2.54,0,562);tap(1004,555,3.3);
+scene("Confirm in WillDM",94,98,"tilt");
+plate(960,540,1222,812,0);
+ui("Confirm","C",10,10,280,42,960,279,4,0,"fade");
+ui("Name and size","C",10,55,280,53,960,486,4,.13,"up");
+ui("Archive destination","C",10,111,280,46,960,691,4,.23,"fade");
+ui("Keep in browser","C",134,163,85,30,1066,858,4,.29,"fade",1.39);var use=ui("Use WillDM","C",220,163,70,30,1371,858,4,.29,"pop");
+var dimmer=dimPanel(1207,797,1.29);dimmer.moveAfter(use);lift(use,1.24,960,540,5);
+tap(1013,544,2.1);tick(960,720,2.38);
+scene("Windows tray",98,102,"back");
+plate(960,540,1146,433,0);word("Orbit.zip",.03,478,83,ink);rect("Progress",960,634,897,26,13,border);line("Download",960,634,[[-437,0],[427,0]],teal,24,0,2.21);var tray=group("Close to tray",c.numLayers,960,540);move(tray,.6,960,540,100);move(tray,1.45,960,540,6);
+var caseA=morph("Notification area",960,540,236,223,1.19,740,223,.55,white);var icon=brand(960,540,143,1.35);bounce(icon,1.35,143/10.24);arc("Running",960,540,88,8,sea,1.64,2.29,0,318);
+line("Tray arrow",743,540,[[-21,10],[0,-10],[21,10]],dim,9,1.63,.32);for(i=0;i<3;i++)box("Network",1144+i*22,550-i*9,13,22+i*18,dim,1.65+i*.06);rise("Still downloading.",960,794,74,ink,1.97);
+scene("Recap",102,106,"steady");frame(102,0,0,-2030);frame(104,0,0,-2190);frame(105.8,0,0,-2020);
+var q=mid("Your queue.",0,.77,141);var t=mid("Your timing.",.96,1.82,140,teal);var s=rise("Everything in its place.",960,540,121,ink,2.01,1520);line("Accent",960,662,[[-226,0],[226,0]],sea,12,2.77,.71);
+scene("WillDM for Windows",106,112,"hold");
+logo(960,300,.415,0);rise("Get WillDM free.",960,564,121,ink,.33);var lockup=group("WillDM lockup",4,960,432);move(lockup,1.14,960,432,100);move(lockup,1.86,960,293,72);
+var pill=morph("Address",960,562,117,119,1.39,1560,149,.56,white);var link=rise("github.com/unfocusedblender-dev/WillDM",960,562,61,teal,1.76,1450,"Consolas");
+var a=rise("No account.",743,788,51,ink,2.32,396);var b=rise("No subscription.",1165,788,51,ink,3.31,435);var dot=rect("Separator",923,789,12,12,6,sea);bounce(dot,3.18,100);
+finishScene();
+function queue(a,name){var q=P.renderQueue.items.add(a),om=q.outputModule(1),ts=om.templates,chosen="";for(var j=0;j<ts.length;j++)if(ts[j].indexOf("H.264")>=0){if(!chosen||ts[j].indexOf("40 Mbps")>=0)chosen=ts[j]}if(!chosen)throw Error("No encoder");om.applyTemplate(chosen);om.file=new File(name+".mp4");return q}
+for(var k=1;k<=P.numItems;k++){var f=P.item(k);if(f instanceof FootageItem&&f.footageMissing)throw Error("Missing "+f.name)}
+queue(film,root+"WillDM-Final");film.openInViewer();P.save(new File(root+"WillDM-Final.aep"));P.renderQueue.render();
+}catch(err){P.items.addComp("ERROR "+err.line+" "+String(err).replace(/[^a-zA-Z0-9 ]/g," ").substr(0,195),100,100,1,1,24);P.save(new File(scratch+"failDeliveryUHD"+err.line+".aep"))}
+})();
+
